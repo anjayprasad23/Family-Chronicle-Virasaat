@@ -7,6 +7,8 @@ import {
   Pressable,
   Platform,
   RefreshControl,
+  Image,
+  Dimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -19,11 +21,17 @@ import {
   FamilyStorage,
   WisdomStorage,
   EventStorage,
+  VoiceStorage,
+  VideoStorage,
   type DiaryEntry,
   type FamilyMember,
   type WisdomEntry,
   type LifeEvent,
+  type VoiceRecording,
+  type VideoRecording,
 } from "@/lib/storage";
+
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 const MOOD_ICONS: Record<string, string> = {
   happy: "sunny",
@@ -79,31 +87,51 @@ export default function HomeScreen() {
   };
 
   return (
-    <View style={[styles.container]}>
+    <View style={styles.container}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={Colors.primary}
+          />
         }
         contentContainerStyle={{ paddingBottom: 100 }}
       >
-        <LinearGradient
-          colors={["#B5651D", "#8B4513", "#6B3410"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.hero, { paddingTop: insets.top + webTopInset + 20 }]}
-        >
+        <View style={[styles.hero, { paddingTop: insets.top + webTopInset }]}>
+          <Image
+            source={require("@/assets/images/hero-tree.png")}
+            style={styles.heroImage}
+            resizeMode="cover"
+          />
+          <LinearGradient
+            colors={[
+              "rgba(74, 14, 60, 0.7)",
+              "rgba(139, 34, 82, 0.65)",
+              "rgba(196, 98, 26, 0.8)",
+            ]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0.3, y: 1 }}
+            style={StyleSheet.absoluteFillObject}
+          />
           <View style={styles.heroContent}>
-            <Text style={styles.heroTagline}>Every family has a story</Text>
-            <Text style={styles.heroTitle}>Viraasat</Text>
-            <Text style={styles.heroSubtitle}>Keep yours alive</Text>
+            <Text style={styles.heroAppName}>Viraasat</Text>
+            <View style={styles.heroTaglineWrap}>
+              <View style={styles.taglineDivider} />
+              <Text style={styles.heroTagline}>
+                Every family has a story.{"\n"}Keep yours alive.
+              </Text>
+              <View style={styles.taglineDivider} />
+            </View>
           </View>
-          <View style={styles.heroDecor}>
-            <View style={styles.heroCircle} />
-            <View style={styles.heroCircle2} />
+          <View style={styles.heroOrnament}>
+            <View style={styles.ornamentDot} />
+            <View style={styles.ornamentLine} />
+            <View style={styles.ornamentDot} />
           </View>
-        </LinearGradient>
+        </View>
 
         <View style={styles.statsRow}>
           <StatCard
@@ -139,25 +167,37 @@ export default function HomeScreen() {
               icon="create-outline"
               label="Write Diary"
               onPress={() => router.push("/add-diary")}
-              gradient={["#B5651D", "#D4913D"]}
+              gradient={[Colors.primary, Colors.primaryLight]}
             />
             <ActionButton
               icon="bulb-outline"
               label="Add Wisdom"
               onPress={() => router.push("/add-wisdom")}
-              gradient={["#C9A84C", "#E8D5A0"]}
+              gradient={[Colors.gold, Colors.goldLight]}
             />
             <ActionButton
               icon="person-add-outline"
               label="Add Member"
               onPress={() => router.push("/add-member")}
-              gradient={["#8B2252", "#C2536A"]}
+              gradient={[Colors.accent, Colors.accentLight]}
             />
             <ActionButton
               icon="flag-outline"
               label="Add Event"
               onPress={() => router.push("/add-event")}
-              gradient={["#4A8B5C", "#6BAF7D"]}
+              gradient={[Colors.success, "#6BAF7D"]}
+            />
+            <ActionButton
+              icon="mic-outline"
+              label="Record Voice"
+              onPress={() => router.push("/(tabs)/record")}
+              gradient={[Colors.teal, Colors.tealLight]}
+            />
+            <ActionButton
+              icon="videocam-outline"
+              label="Record Video"
+              onPress={() => router.push("/(tabs)/record")}
+              gradient={[Colors.maroon, Colors.accent]}
             />
           </View>
         </View>
@@ -196,7 +236,14 @@ export default function HomeScreen() {
         {recentWisdom.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Family Wisdom</Text>
+              <View style={styles.wisdomHeaderLeft}>
+                <Image
+                  source={require("@/assets/images/wisdom-lamp.png")}
+                  style={styles.wisdomLampIcon}
+                  resizeMode="contain"
+                />
+                <Text style={styles.sectionTitle}>Family Wisdom</Text>
+              </View>
               <Pressable onPress={() => router.push("/(tabs)/wisdom")}>
                 <Text style={styles.seeAll}>See all</Text>
               </Pressable>
@@ -220,15 +267,49 @@ export default function HomeScreen() {
           </View>
         )}
 
+        {recentWisdom.length === 0 && (
+          <View style={styles.section}>
+            <View style={styles.wisdomEmptyHeader}>
+              <Image
+                source={require("@/assets/images/wisdom-lamp.png")}
+                style={styles.wisdomLampLarge}
+                resizeMode="contain"
+              />
+              <Text style={styles.wisdomEmptyTitle}>Family Wisdom</Text>
+              <Text style={styles.wisdomEmptyText}>
+                Preserve the timeless teachings and stories passed down through
+                generations.
+              </Text>
+              <Pressable
+                onPress={() => router.push("/add-wisdom")}
+                style={styles.wisdomEmptyButton}
+              >
+                <LinearGradient
+                  colors={[Colors.gold, Colors.saffron]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.wisdomEmptyGradient}
+                >
+                  <Text style={styles.wisdomEmptyButtonText}>
+                    Add First Wisdom
+                  </Text>
+                </LinearGradient>
+              </Pressable>
+            </View>
+          </View>
+        )}
+
         {diary.length === 0 &&
           family.length === 0 &&
           wisdom.length === 0 &&
           events.length === 0 && (
             <View style={styles.emptyState}>
-              <Ionicons name="leaf" size={48} color={Colors.primaryLight} />
-              <Text style={styles.emptyTitle}>
-                Begin Your Legacy
-              </Text>
+              <MaterialCommunityIcons
+                name="tree"
+                size={52}
+                color={Colors.primaryLight}
+              />
+              <Text style={styles.emptyTitle}>Begin Your Legacy</Text>
               <Text style={styles.emptyText}>
                 Start by adding family members, writing diary entries, or
                 preserving ancestral wisdom. Every story matters.
@@ -276,7 +357,10 @@ function ActionButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.actionButton,
-        { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] },
+        {
+          opacity: pressed ? 0.85 : 1,
+          transform: [{ scale: pressed ? 0.96 : 1 }],
+        },
       ]}
     >
       <LinearGradient
@@ -298,58 +382,80 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.cream,
   },
   hero: {
-    paddingHorizontal: 24,
-    paddingBottom: 32,
+    minHeight: 280,
+    justifyContent: "flex-end",
     overflow: "hidden",
     position: "relative",
   },
+  heroImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: "100%",
+    height: "100%",
+  },
   heroContent: {
     zIndex: 2,
+    paddingHorizontal: 24,
+    paddingBottom: 28,
+    alignItems: "center",
+  },
+  heroAppName: {
+    fontFamily: Fonts.heading,
+    fontSize: 46,
+    color: "#fff",
+    letterSpacing: 2,
+    textShadowColor: "rgba(0,0,0,0.4)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 8,
+    marginBottom: 12,
+  },
+  heroTaglineWrap: {
+    alignItems: "center",
+    gap: 8,
   },
   heroTagline: {
-    fontFamily: Fonts.body,
-    fontSize: 14,
-    color: "rgba(255,255,255,0.7)",
-    marginBottom: 4,
-  },
-  heroTitle: {
-    fontFamily: Fonts.heading,
-    fontSize: 40,
-    color: "#fff",
-    letterSpacing: 1,
-  },
-  heroSubtitle: {
     fontFamily: Fonts.headingRegular,
-    fontSize: 18,
-    color: "rgba(255,255,255,0.85)",
-    marginTop: 4,
+    fontSize: 16,
+    color: "rgba(255,255,255,0.92)",
+    textAlign: "center",
+    lineHeight: 24,
+    letterSpacing: 0.5,
+    textShadowColor: "rgba(0,0,0,0.3)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
-  heroDecor: {
-    position: "absolute",
-    right: -30,
-    top: 20,
-    zIndex: 1,
+  taglineDivider: {
+    width: 40,
+    height: 1.5,
+    backgroundColor: Colors.saffron,
+    opacity: 0.7,
   },
-  heroCircle: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: "rgba(255,255,255,0.08)",
+  heroOrnament: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingBottom: 16,
+    gap: 6,
+    zIndex: 2,
   },
-  heroCircle2: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    position: "absolute",
-    top: 60,
-    left: -40,
+  ornamentDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: Colors.saffron,
+    opacity: 0.7,
+  },
+  ornamentLine: {
+    width: 24,
+    height: 1,
+    backgroundColor: Colors.saffron,
+    opacity: 0.5,
   },
   statsRow: {
     flexDirection: "row",
     paddingHorizontal: 16,
     marginTop: -20,
     gap: 8,
+    zIndex: 3,
   },
   statCard: {
     flex: 1,
@@ -461,6 +567,15 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     lineHeight: 20,
   },
+  wisdomHeaderLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  wisdomLampIcon: {
+    width: 28,
+    height: 28,
+  },
   wisdomCard: {
     backgroundColor: Colors.cardBg,
     borderRadius: 16,
@@ -487,6 +602,48 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.textMuted,
     marginTop: 8,
+  },
+  wisdomEmptyHeader: {
+    alignItems: "center",
+    paddingVertical: 24,
+    backgroundColor: Colors.warmWhite,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+    paddingHorizontal: 24,
+  },
+  wisdomLampLarge: {
+    width: 56,
+    height: 56,
+    marginBottom: 12,
+  },
+  wisdomEmptyTitle: {
+    fontFamily: Fonts.headingSemi,
+    fontSize: 20,
+    color: Colors.textPrimary,
+    marginBottom: 6,
+  },
+  wisdomEmptyText: {
+    fontFamily: Fonts.body,
+    fontSize: 14,
+    color: Colors.textSecondary,
+    textAlign: "center",
+    lineHeight: 20,
+    marginBottom: 16,
+  },
+  wisdomEmptyButton: {
+    borderRadius: 12,
+    overflow: "hidden",
+  },
+  wisdomEmptyGradient: {
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  wisdomEmptyButtonText: {
+    fontFamily: Fonts.bodySemiBold,
+    fontSize: 14,
+    color: "#fff",
   },
   emptyState: {
     alignItems: "center",

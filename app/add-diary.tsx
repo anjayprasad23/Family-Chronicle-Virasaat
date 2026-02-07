@@ -16,6 +16,7 @@ import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
 import { Fonts } from "@/lib/fonts";
 import { DiaryStorage, type DiaryEntry } from "@/lib/storage";
+import VoiceRecorder from "@/components/VoiceRecorder";
 
 const MOODS: { key: DiaryEntry["mood"]; icon: string; label: string }[] = [
   { key: "happy", icon: "sunny", label: "Happy" },
@@ -40,6 +41,7 @@ export default function AddDiaryScreen() {
   const [mood, setMood] = useState<DiaryEntry["mood"]>("happy");
   const [category, setCategory] = useState<DiaryEntry["category"]>("moment");
   const [saving, setSaving] = useState(false);
+  const [voiceUri, setVoiceUri] = useState("");
 
   const canSave = title.trim().length > 0 && content.trim().length > 0;
 
@@ -53,6 +55,7 @@ export default function AddDiaryScreen() {
       mood,
       category,
       date: new Date().toISOString(),
+      voiceUri: voiceUri || undefined,
     });
     router.back();
   };
@@ -157,6 +160,12 @@ export default function AddDiaryScreen() {
           placeholderTextColor={Colors.textMuted}
           multiline
           textAlignVertical="top"
+        />
+
+        <VoiceRecorder
+          compact={true}
+          existingUri={voiceUri || undefined}
+          onRecordingComplete={(uri, _duration) => setVoiceUri(uri)}
         />
       </ScrollView>
     </KeyboardAvoidingView>

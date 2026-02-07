@@ -16,6 +16,7 @@ import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
 import { Fonts } from "@/lib/fonts";
 import { WisdomStorage, type WisdomEntry } from "@/lib/storage";
+import VoiceRecorder from "@/components/VoiceRecorder";
 
 const CATEGORIES: {
   key: WisdomEntry["category"];
@@ -40,6 +41,7 @@ export default function AddWisdomScreen() {
     useState<WisdomEntry["category"]>("life-lesson");
   const [era, setEra] = useState("");
   const [saving, setSaving] = useState(false);
+  const [voiceUri, setVoiceUri] = useState("");
 
   const canSave =
     title.trim().length > 0 &&
@@ -56,6 +58,7 @@ export default function AddWisdomScreen() {
       author: author.trim(),
       category,
       era: era.trim() || undefined,
+      voiceUri: voiceUri || undefined,
     });
     router.back();
   };
@@ -152,6 +155,12 @@ export default function AddWisdomScreen() {
           onChangeText={setEra}
           placeholder="e.g., 1960s, Pre-independence"
           placeholderTextColor={Colors.textMuted}
+        />
+
+        <VoiceRecorder
+          compact={true}
+          existingUri={voiceUri || undefined}
+          onRecordingComplete={(uri, _duration) => setVoiceUri(uri)}
         />
       </ScrollView>
     </KeyboardAvoidingView>

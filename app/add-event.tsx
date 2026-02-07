@@ -16,6 +16,7 @@ import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
 import { Fonts } from "@/lib/fonts";
 import { EventStorage, type LifeEvent } from "@/lib/storage";
+import VoiceRecorder from "@/components/VoiceRecorder";
 
 const EVENT_TYPES: {
   key: LifeEvent["category"];
@@ -45,6 +46,7 @@ export default function AddEventScreen() {
   const [location, setLocation] = useState("");
   const [dateStr, setDateStr] = useState("");
   const [saving, setSaving] = useState(false);
+  const [voiceUri, setVoiceUri] = useState("");
 
   const canSave = title.trim().length > 0 && description.trim().length > 0;
 
@@ -67,6 +69,7 @@ export default function AddEventScreen() {
       category,
       location: location.trim() || undefined,
       date: parsedDate,
+      voiceUri: voiceUri || undefined,
     });
     router.back();
   };
@@ -165,6 +168,12 @@ export default function AddEventScreen() {
           onChangeText={setLocation}
           placeholder="e.g., Delhi, India"
           placeholderTextColor={Colors.textMuted}
+        />
+
+        <VoiceRecorder
+          compact={true}
+          existingUri={voiceUri || undefined}
+          onRecordingComplete={(uri, _duration) => setVoiceUri(uri)}
         />
       </ScrollView>
     </KeyboardAvoidingView>

@@ -22,6 +22,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "lightbulb", selected: "lightbulb.fill" }} />
         <Label>Wisdom</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="record">
+        <Icon sf={{ default: "mic", selected: "mic.fill" }} />
+        <Label>Record</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="family">
         <Icon sf={{ default: "person.3", selected: "person.3.fill" }} />
         <Label>Family</Label>
@@ -95,6 +99,15 @@ function ClassicTabLayout() {
           title: "Wisdom",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="bulb" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="record"
+        options={{
+          title: "Record",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="mic" size={size} color={color} />
           ),
         }}
       />
