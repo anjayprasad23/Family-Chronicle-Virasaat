@@ -5,6 +5,8 @@ const KEYS = {
   FAMILY_MEMBERS: 'viraasat_family',
   WISDOM_ENTRIES: 'viraasat_wisdom',
   LIFE_EVENTS: 'viraasat_events',
+  VOICE_RECORDINGS: 'viraasat_voices',
+  VIDEO_RECORDINGS: 'viraasat_videos',
 };
 
 export interface DiaryEntry {
@@ -14,6 +16,7 @@ export interface DiaryEntry {
   mood: 'happy' | 'grateful' | 'reflective' | 'celebratory' | 'challenging';
   category: 'moment' | 'milestone' | 'celebration' | 'reflection';
   date: string;
+  voiceUri?: string;
   createdAt: string;
 }
 
@@ -39,6 +42,7 @@ export interface WisdomEntry {
   author: string;
   category: 'life-lesson' | 'tradition' | 'career' | 'innovation' | 'values' | 'story';
   era?: string;
+  voiceUri?: string;
   createdAt: string;
 }
 
@@ -50,6 +54,29 @@ export interface LifeEvent {
   category: 'wedding' | 'birthday' | 'festival' | 'travel' | 'achievement' | 'other';
   location?: string;
   imageUri?: string;
+  voiceUri?: string;
+  createdAt: string;
+}
+
+export interface VoiceRecording {
+  id: string;
+  title: string;
+  uri: string;
+  duration: number;
+  location?: string;
+  linkedTo?: string;
+  linkedType?: 'diary' | 'wisdom' | 'event' | 'member' | 'standalone';
+  createdAt: string;
+}
+
+export interface VideoRecording {
+  id: string;
+  title: string;
+  uri: string;
+  duration: number;
+  memberName?: string;
+  message?: string;
+  linkedMemberId?: string;
   createdAt: string;
 }
 
@@ -127,5 +154,35 @@ export const EventStorage = {
   delete: async (id: string): Promise<void> => {
     const items = await getItems<LifeEvent>(KEYS.LIFE_EVENTS);
     await setItems(KEYS.LIFE_EVENTS, items.filter(i => i.id !== id));
+  },
+};
+
+export const VoiceStorage = {
+  getAll: () => getItems<VoiceRecording>(KEYS.VOICE_RECORDINGS),
+  add: async (rec: Omit<VoiceRecording, 'id' | 'createdAt'>): Promise<VoiceRecording> => {
+    const items = await getItems<VoiceRecording>(KEYS.VOICE_RECORDINGS);
+    const newRec: VoiceRecording = { ...rec, id: generateId(), createdAt: new Date().toISOString() };
+    items.unshift(newRec);
+    await setItems(KEYS.VOICE_RECORDINGS, items);
+    return newRec;
+  },
+  delete: async (id: string): Promise<void> => {
+    const items = await getItems<VoiceRecording>(KEYS.VOICE_RECORDINGS);
+    await setItems(KEYS.VOICE_RECORDINGS, items.filter(i => i.id !== id));
+  },
+};
+
+export const VideoStorage = {
+  getAll: () => getItems<VideoRecording>(KEYS.VIDEO_RECORDINGS),
+  add: async (rec: Omit<VideoRecording, 'id' | 'createdAt'>): Promise<VideoRecording> => {
+    const items = await getItems<VideoRecording>(KEYS.VIDEO_RECORDINGS);
+    const newRec: VideoRecording = { ...rec, id: generateId(), createdAt: new Date().toISOString() };
+    items.unshift(newRec);
+    await setItems(KEYS.VIDEO_RECORDINGS, items);
+    return newRec;
+  },
+  delete: async (id: string): Promise<void> => {
+    const items = await getItems<VideoRecording>(KEYS.VIDEO_RECORDINGS);
+    await setItems(KEYS.VIDEO_RECORDINGS, items.filter(i => i.id !== id));
   },
 };
